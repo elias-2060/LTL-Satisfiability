@@ -6,6 +6,7 @@ from hoa import parse_hoa
 from ndfs import find_accepting_state, lasso_from_state
 from parser import parse
 from tarjan import find_accepting_scc
+from traces import generate, show_word
 from translate import translate
 from witness import build_lasso, show, to_word
 
@@ -39,9 +40,30 @@ def main():
                     help="search algorithm")
     ap.add_argument("--negative", action="store_true",
                     help="look for a word that violates the formula (checks !formula)")
+    ap.add_argument("--traces", type=int, metavar="N",
+                    help="list N distinct traces (satisfying, or violating with --negative)")
+    ap.add_argument("--max-len", type=int, default=6,
+                    help="with --traces: maximum run lasso length (default 6)")
     args = ap.parse_args()
     if args.algo in ("ndfs", "bfs") and args.kind == "gba":
         ap.error("ndfs and bfs only work with --kind ba")
+
+    if args.traces:
+        if args.kind == "gba":
+            ap.error("--traces only works with --kind ba")
+        words = generate(args.formula, args.traces, args.max_len, not args.negative)
+        name = "violating" if args.negative else "satisfying"
+        print(f"{len(words)} {name} trace(s):")
+        for w in words:
+            print("  ", show_word(w))
+        if not words:
+            sat, _ = solve(f"!({args.formula})" if args.negative else args.formula)
+            if sat:
+                print("   none within --max-len, try a larger value")
+            else:
+                print("   none exist:", "the formula is valid" if args.negative
+                      else "the formula is unsatisfiable")
+        return
 
     query = f"!({args.formula})" if args.negative else args.formula
     sat, word = solve(query, args.kind, args.algo)

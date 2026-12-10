@@ -77,6 +77,8 @@ several accepting sets, with marks on edges (`ltl2tgba --tgba`).
 | `tarjan.py` | SCC search (Tarjan) |
 | `ndfs.py` | Nested depth-first search |
 | `bfs.py` | Shortest accepting run lasso |
+| `compare.py` | Decides whether two formulas are equivalent (or one implies the other), with a counterexample word |
+| `traces.py` | Generates several distinct positive / negative example traces of a formula |
 | `witness.py` | Builds prefix and loop, and turns edge labels into letters |
 | `parser.py` | Reads LTL formulas into a syntax tree (for the checker) |
 | `checker.py` | Independent evaluator: does `u v^ω` satisfy the formula? |
@@ -113,6 +115,10 @@ python3 main.py 'G F p & G F q' --kind gba             # generalized Büchi (Tar
 python3 main.py 'G (r -> F g) & F r' --algo ndfs       # nested DFS
 python3 main.py 'G (r -> F g) & F r' --algo bfs        # shortest run lasso
 python3 main.py 'G (r -> F g)' --negative              # a word that violates the formula
+python3 main.py 'F p' --traces 5 [--negative]       # list 5 distinct traces
+python3 compare.py 'G (p -> F q)' 'G (!p | F q)'       # equivalent?
+python3 traces.py 'G (r -> F g) & F r' -n 5            # 5 satisfying and 5 violating traces
+python3 traces.py 'p U q' --which negative --max-len 4 # only violating traces
 ```
 
 Each search also has its own small command-line entry point, for example
@@ -121,6 +127,31 @@ Each search also has its own small command-line entry point, for example
 Formula syntax (Spot): `!`, `&`, `|`, `->`, `<->`, `X`, `F`, `G`, `U`, `R`, `W`,
 `true`, `false`, and lowercase proposition names such as `p`, `req`, `g1`.
 
+## Formula comparison
+
+`compare.py f g` checks `f -> g` and `g -> f` separately. `f -> g` holds iff
+`f & !g` is unsatisfiable; otherwise the word found satisfies `f` but not `g` and
+is shown as a counterexample (verified by the independent checker). Equivalent
+means both directions hold, which is the same as `f <-> g` being valid.
+
+## Trace generation
+
+`traces.py` lists many different words instead of one. Positive traces come from
+the automaton of `φ`, negative traces from the automaton of `¬φ`.
+
+1. Enumerate run lassos (path + loop containing an accepting state) by increasing
+   length, up to `--max-len` edges.
+2. Each edge label stands for several letters; all of them are enumerated.
+3. Different lassos can give the same infinite word (nondeterminism, and
+   `u v^ω = u' v'^ω`). Each word is reduced to a canonical form (primitive loop,
+   as much of the prefix as possible absorbed into the loop) and reported once.
+4. Every word is checked by the independent checker (`holds` must be true for
+   positive and false for negative traces).
+
+Limits: only words with a run lasso of at most `--max-len` edges are found, so
+"none within the length bound" is not a proof (unsatisfiable / valid formulas are
+reported as such). The cost grows quickly with `--max-len` and the number of propositions.
+
 ## Tests
 
 Run from the project root, inside the `ltl` environment:
@@ -128,6 +159,7 @@ Run from the project root, inside the `ltl` environment:
 ```bash
 python3 tests/test_search.py     # random automata: Tarjan, nested DFS and a simple check agree
 python3 tests/test_bfs.py        # random automata: BFS lasso is valid and optimal (vs brute force)
+python3 tests/test_traces.py     # generated traces are verified and pairwise distinct
 python3 tests/test_formulas.py   # real formulas through Spot: same answers, words verified,
                                  # BFS never longer than the other searches
 ```
