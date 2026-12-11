@@ -50,18 +50,14 @@ def parse(text):
         i += 1
         return tok
 
-    def iff():
-        f = implies()
-        while peek() in ("<->", "<=>"):
-            take()
-            f = Iff(f, implies())
-        return f
+    def iff():                           # entry point (also used inside parentheses)
+        return implies()
 
-    def implies():                       # right associative
+    def implies():                       # <-> and -> share one level, right associative (like Spot)
         f = disj()
-        if peek() in ("->", "=>"):
-            take()
-            return Implies(f, implies())
+        if peek() in ("->", "=>", "<->", "<=>"):
+            op = Implies if take() in ("->", "=>") else Iff
+            return op(f, implies())
         return f
 
     def disj():
