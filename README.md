@@ -87,6 +87,7 @@ several accepting sets, with marks on edges (`ltl2tgba --tgba`).
 | `main.py` | Command-line tool |
 | `benchmark.py` | Times the searches on growing formula families, writes a CSV and optional charts |
 | `tests/` | Tests, see below |
+| `tests/randomltl.py` | Random formula generator and lists of known laws / near misses, used by the tests |
 
 ## Installation
 
@@ -133,6 +134,14 @@ Each search also has its own small command-line entry point, for example
 
 Formula syntax (Spot): `!`, `&`, `|`, `->`, `<->`, `X`, `F`, `G`, `U`, `R`, `W`,
 `true`, `false`, and lowercase proposition names such as `p`, `req`, `g1`.
+
+Two things to know about the formula syntax:
+
+- Write a space after a temporal operator: `X p`, `G F p`. Our tokenizer rejects `Xp`
+  and `GFp` (they would be read as one proposition name).
+- `->` and `<->` are on the same precedence level and are right associative, like in
+  Spot, so `p -> q <-> r` means `p -> (q <-> r)`. Weakest to strongest: `<-> / ->`, `|`,
+  `&`, `U R W`, then the prefix operators `! X F G`. When in doubt, use brackets.
 
 ## Formula comparison
 
@@ -228,41 +237,29 @@ Observations:
 
 ## Tests
 
-Run from the project root, inside the `ltl` environment:
+Run from the project root, inside the `ltl` environment. Run all of them at once:
 
 ```bash
-python3 tests/test_search.py     # random automata: Tarjan, nested DFS and a simple check agree
+for t in tests/test_*.py; do echo "== $t"; python3 "$t" || break; done
+```
+
+or one by one:
+
+```bash
+python3 tests/test_search.py     # 5000 random automata: Tarjan, nested DFS and a simple check agree
 python3 tests/test_bfs.py        # random automata: BFS lasso is valid and optimal (vs brute force)
 python3 tests/test_formulas.py   # real formulas through Spot: same answers, words verified,
                                  # BFS never longer than the other searches
-python3 tests/test_compare.py    # equivalence on known pairs, cross-checked with Spot's ltlfilt
+python3 tests/test_compare.py    # equivalence: known pairs, 17 laws, near misses and random pairs,
+                                 # every verdict cross-checked with Spot's ltlfilt
+python3 tests/test_spot.py       # 150+ random formulas against Spot (ltlfilt --satisfiable),
+                                 # all four searches and negative examples, plus 25 precedence cases
 python3 tests/test_traces.py     # generated traces are verified and pairwise distinct
 ```
 
 `test_formulas.py` and `test_traces.py` also accept your own formulas as arguments.
-
-## Status
-
-Done:
-- Spot translation, HOA parser, Tarjan, nested DFS, BFS shortest lasso
-- Example-word construction (positive and negative), independent checker
-- Formula comparison (`compare.py`) and trace generation (`traces.py`)
-- Command-line tool, five tests and the benchmark
-
-To do:
-- (optional) Compare satisfiability answers with Spot's `ltlfilt --satisfiable` on random formulas
-
-## Notes and limitations
-
-- Nested DFS and BFS assume state-based acceptance with one accepting set, which
-  `ltl2tgba -B` provides. They refuse generalized automata (`--kind gba`).
-- Letters are chosen by trying all `2^n` assignments of the `n` propositions,
-  fewest true propositions first. This is fine for a few propositions.
-- Short words can be uninformative. For example, `G (r -> F g)` is satisfied by
-  the word where nothing ever happens. Ask for `G (r -> F g) & F r` to force a request.
-- The search is recursive; the recursion limit is raised for large automata.
-- Spot simplifies during translation, so some unsatisfiable formulas never reach our search.
-- The benchmark skips automata with more than 2000 states (`--max-states`).
+If `ltlfilt` reports an error (exit code 2, for example a syntax error), the tests stop
+instead of counting it as "not equivalent".
 
 ## Working together (Git)
 
