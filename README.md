@@ -1,7 +1,7 @@
 # LTL Satisfiability Checker
 
 Project for the course *Specification and Verification*.
-Authors: [Name 1], [Name 2]
+Authors: Jens Adams , Elias El Bouzidi
 
 ## What it does
 
