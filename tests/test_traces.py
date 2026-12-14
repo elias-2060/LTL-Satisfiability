@@ -26,9 +26,12 @@ FORMULAS = [
 
 def same_word(a, b):
     """Two infinite words are equal iff they unroll to the same sequence (long enough)."""
+    # n is larger than the lengths of both prefixes and loops together, so if the two
+    # words differ at all, they differ within the first n letters.
     n = 2 * (len(a[0]) + len(a[1]) + len(b[0]) + len(b[1])) + 2
     def unroll(w):
         u, v = w
+        # prefix, then the loop repeated n times (more than we need); keep the first n letters
         return [(list(u) + list(v) * n)[i] for i in range(n)]
     return unroll(a) == unroll(b)
 
@@ -36,12 +39,14 @@ def same_word(a, b):
 def main(formulas):
     for f in formulas:
         parsed = parse(f)
-        for positive in (True, False):
+        for positive in (True, False):                 # positive traces first, then negative
             words = generate(f, count=8, max_len=4, positive=positive)
             for u, v in words:
+                # positive words must satisfy f, negative words must violate it
                 assert holds(parsed, u, v) == positive, (f, positive, u, v)
+                # every word must already be in canonical form
                 assert canonical(u, v) == (tuple(u), tuple(v)), "not canonical"
-            for i in range(len(words)):
+            for i in range(len(words)):                # compare every pair of words
                 for j in range(i):
                     assert not same_word(words[i], words[j]), (f, words[i], words[j])
             print(f"ok  {'pos' if positive else 'neg'}  {len(words):2d} traces  {f}")
@@ -52,4 +57,4 @@ def main(formulas):
 
 
 if __name__ == "__main__":
-    main(sys.argv[1:] or FORMULAS)
+    main(sys.argv[1:] or FORMULAS)                     # no arguments: use the built-in list

@@ -49,10 +49,11 @@ FORMULAS = [
 
 def check(formula):
     """Returns (satisfiable, {algorithm: word length}) and raises AssertionError on problems."""
-    tree = parse(formula)
-    ba = parse_hoa(translate(formula, "ba"))
-    gba = parse_hoa(translate(formula, "gba"))
+    tree = parse(formula)                              # our syntax tree, for the independent checker
+    ba = parse_hoa(translate(formula, "ba"))           # ordinary Büchi automaton from Spot
+    gba = parse_hoa(translate(formula, "gba"))         # generalized Büchi automaton from Spot
 
+    # Run the four searches; each gives a word (u, v), or None when it finds nothing.
     words = {}
     scc, _ = find_accepting_scc(ba)
     words["tarjan"] = to_word(ba, *build_lasso(ba, scc)) if scc is not None else None
@@ -63,17 +64,19 @@ def check(formula):
     result, _ = shortest_lasso(ba)
     words["bfs"] = to_word(ba, *result) if result is not None else None
 
+    # All four must give the same yes/no answer (the set of answers has exactly one element).
     answers = {name: w is not None for name, w in words.items()}
     assert len(set(answers.values())) == 1, f"algorithms disagree on {formula}: {answers}"
 
     lengths = {}
     for name, w in words.items():
         if w is None:
-            continue
+            continue                                   # unsatisfiable: nothing to verify
         u, v = w
         assert holds(tree, u, v), f"{name}: word {u} ({v})^w does not satisfy {formula}"
         lengths[name] = len(u) + len(v)
     if lengths:
+        # BFS gives the shortest run lasso, so it can never be longer.
         assert lengths["bfs"] <= lengths["tarjan"], f"BFS longer than Tarjan on {formula}"
         assert lengths["bfs"] <= lengths["ndfs"], f"BFS longer than nested DFS on {formula}"
     return bool(lengths), lengths
@@ -81,9 +84,9 @@ def check(formula):
 
 if __name__ == "__main__":
     if len(sys.argv) > 1:
-        formulas = sys.argv[1:]
+        formulas = sys.argv[1:]                        # formulas typed on the command line
     else:
-        formulas = FORMULAS + [f"!({f})" for f in FORMULAS]
+        formulas = FORMULAS + [f"!({f})" for f in FORMULAS]    # the list and all negations
 
     failures = 0
     print(f"{'formula':45} {'answer':14} tarjan ndfs  bfs")
@@ -91,10 +94,10 @@ if __name__ == "__main__":
         try:
             sat, lengths = check(f)
         except AssertionError as error:
-            failures += 1
+            failures += 1                              # count it, print it, continue with the rest
             print(f"FAIL  {error}")
             continue
         row = (f"{lengths['tarjan']:6} {lengths['ndfs']:4} {lengths['bfs']:4}" if sat else "")
         print(f"{f:45} {'satisfiable' if sat else 'unsatisfiable':14} {row}")
     print(f"\n{len(formulas) - failures}/{len(formulas)} formulas passed")
-    sys.exit(failures > 0)
+    sys.exit(failures > 0)                             # exit code 1 if anything failed (True counts as 1)

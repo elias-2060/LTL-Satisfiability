@@ -13,7 +13,7 @@ Usage:  python3 tests/test_compare.py [seed]
 """
 import os
 import random
-import subprocess
+import subprocess      # to run Spot's ltlfilt
 import sys
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
@@ -41,6 +41,7 @@ KNOWN_PAIRS = [  # (f, g, equivalent?)
 
 def spot_valid(formula):
     """True iff Spot says the formula is equivalent to true. Errors are not 'no'."""
+    # ltlfilt prints the formula if it matches the option, and sets the exit code accordingly.
     run = subprocess.run(["ltlfilt", "-f", formula, "--equivalent-to", "true"],
                          capture_output=True, text=True)
     if run.returncode not in (0, 1):                  # 0 = match, 1 = no match, 2 = error
@@ -50,7 +51,8 @@ def spot_valid(formula):
 
 def check_pair(f, g):
     """Our verdict in both directions must equal Spot's. Returns True if f and g are equivalent."""
-    fg, gf, cex_fg, cex_gf = compare(f, g)
+    fg, gf, cex_fg, cex_gf = compare(f, g)            # our verdicts and counterexamples
+    # "f implies g" is valid exactly when (f) -> (g) is equivalent to true, so ask Spot that.
     spot_fg = spot_valid(f"({f}) -> ({g})")
     spot_gf = spot_valid(f"({g}) -> ({f})")
     assert fg == spot_fg, f"'f implies g': ours {fg}, Spot {spot_fg}\n  f = {f}\n  g = {g}"
@@ -64,19 +66,23 @@ def check_pair(f, g):
 
 
 def main(seed=1, instances=8, n_random=60):
-    rng = random.Random(seed)
+    rng = random.Random(seed)                         # the seed makes a run reproducible
 
+    # Part 1: hand-written pairs with a known answer.
     for f, g, expected in KNOWN_PAIRS:
         assert check_pair(f, g) == expected, f"wrong verdict for {f!r} vs {g!r}"
     print(f"ok  {len(KNOWN_PAIRS)} known pairs")
 
+    # Part 2: laws. Both sides MUST be equivalent for every random f and g.
     for name, lhs, rhs in LAWS:
         for _ in range(instances):
             f, g = random_formula(rng, 2, ATOMS), random_formula(rng, 2, ATOMS)
-            a, b = lhs.format(f=f, g=g), rhs.format(f=f, g=g)
+            a, b = lhs.format(f=f, g=g), rhs.format(f=f, g=g)     # fill in the random formulas
             assert check_pair(a, b), f"law '{name}' reported as not equivalent\n  f = {f}\n  g = {g}"
         print(f"ok  law: {name} ({instances} random instances, all equivalent)")
 
+    # Part 3: near misses. Equivalence may or may not hold; we only require that we agree with Spot
+    # (check_pair asserts that), and we count how often they were equivalent.
     for name, lhs, rhs in NEAR_MISSES:
         equivalent = 0
         for _ in range(instances):
@@ -85,6 +91,7 @@ def main(seed=1, instances=8, n_random=60):
         print(f"ok  near miss: {name} ({equivalent}/{instances} instances equivalent, "
               f"all verdicts agree with Spot)")
 
+    # Part 4: completely random pairs (mostly NOT equivalent).
     equivalent = 0
     for _ in range(n_random):
         equivalent += check_pair(random_formula(rng, 3, ATOMS), random_formula(rng, 3, ATOMS))
@@ -93,4 +100,4 @@ def main(seed=1, instances=8, n_random=60):
 
 
 if __name__ == "__main__":
-    main(int(sys.argv[1]) if len(sys.argv) > 1 else 1)
+    main(int(sys.argv[1]) if len(sys.argv) > 1 else 1)     # optional seed on the command line

@@ -4,25 +4,36 @@ Formulas are fully parenthesised, so our parser and Spot read them the same way.
 """
 
 # (operator, weight): how often each operator is picked
+# A higher weight means the operator is chosen more often (see random_formula below).
 OPERATORS = [("!", 2), ("&", 3), ("|", 3), ("->", 1), ("<->", 1), ("X", 2),
              ("F", 2), ("G", 2), ("U", 3), ("R", 1), ("W", 1)]
 
 
 def random_formula(rng, depth, atoms):
+    # rng   = a random.Random object (a seed makes the tests reproducible)
+    # depth = maximum nesting depth of the formula
+    # atoms = the proposition names to choose from, e.g. ["p", "q", "r"]
+    # Stop and return a proposition when the depth is used up, or with probability 20%
+    # (so the formulas do not all have exactly the maximum depth).
     if depth == 0 or rng.random() < 0.2:
         atom = rng.choice(atoms)
-        return f"!{atom}" if rng.random() < 0.25 else atom
+        return f"!{atom}" if rng.random() < 0.25 else atom     # sometimes negated
+    # Pick an operator. Repeating each operator `weight` times in a list and choosing
+    # uniformly from that list gives the weighted choice.
     op = rng.choice([o for o, weight in OPERATORS for _ in range(weight)])
     if op == "!":
-        return f"!({random_formula(rng, depth - 1, atoms)})"
+        return f"!({random_formula(rng, depth - 1, atoms)})"            # one operand
     if op in ("X", "F", "G"):
-        return f"{op} ({random_formula(rng, depth - 1, atoms)})"
+        return f"{op} ({random_formula(rng, depth - 1, atoms)})"        # one operand
+    # All the other operators are binary: two random operands, each in brackets so that
+    # precedence never matters (our parser and Spot read the text identically).
     left = random_formula(rng, depth - 1, atoms)
     right = random_formula(rng, depth - 1, atoms)
     return f"({left}) {op} ({right})"
 
 
 # Laws of LTL: the two sides are equivalent for ANY formulas f and g.
+# Format: (name, left side, right side). {f} and {g} are filled in with .format().
 LAWS = [
     ("double negation",              "!(!({f}))",                       "{f}"),
     ("F is true U",                  "F ({f})",                         "true U ({f})"),
@@ -44,6 +55,7 @@ LAWS = [
 ]
 
 # Pairs that are often, but NOT always, equivalent: Spot decides each direction.
+# (For some random f and g the two sides happen to be equivalent, for others not.)
 NEAR_MISSES = [
     ("F over &",           "F (({f}) & ({g}))",              "(F ({f})) & (F ({g}))"),
     ("G over |",           "G (({f}) | ({g}))",              "(G ({f})) | (G ({g}))"),
