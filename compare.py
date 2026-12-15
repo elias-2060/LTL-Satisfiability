@@ -11,11 +11,6 @@ unsatisfiable. We split this into the two directions:
 
 A satisfying word of  f & !g  is a counterexample: it satisfies f but not g.
 Both words are verified by the independent checker.
-
-WHAT TO SAY IN THE PRESENTATION
-    "Comparison is reduced to satisfiability: f implies g exactly when no word satisfies f
-    but violates g. If a word does exist, it is a counterexample that explains WHY the
-    formulas differ, and our checker confirms it."
 """
 import sys
 

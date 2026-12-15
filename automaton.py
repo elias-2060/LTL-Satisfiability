@@ -9,11 +9,6 @@ BACKGROUND
     the current letter of the word must satisfy. A run is accepting if it goes
     through accepting transitions infinitely often. The automaton accepts exactly
     the infinite words that satisfy the LTL formula.
-
-WHAT TO SAY IN THE PRESENTATION
-    "Ordinary and generalized Büchi automata are stored in the same way: every
-    transition is an Edge with a set of accepting marks. That is why the three
-    search algorithms can work on both kinds with the same code."
 """
 from dataclasses import dataclass   # a decorator that writes __init__, __repr__ and __eq__ for us
 

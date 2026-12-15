@@ -8,12 +8,6 @@ Examples:
     python3 main.py 'G p & F !p' --algo bfs     choose the search algorithm
     python3 main.py 'G (p -> F q)' --negative   give a word that VIOLATES the formula
     python3 main.py 'F p' --traces 3            list 3 different satisfying words
-
-WHAT TO SAY IN THE PRESENTATION
-    "solve() is the whole algorithm in one function: translate, parse, search, build a word.
-    The negative example is the same procedure applied to the negated formula !f: a word
-    that satisfies !f violates f. If !f is unsatisfiable, then f is valid (always true).
-    After every answer we verify the word with the independent checker."
 """
 import argparse   # reading command-line options
 

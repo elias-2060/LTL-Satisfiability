@@ -13,12 +13,6 @@ THE IDEA
         1. find paths in the automaton (BFS)             -> shortest_path, build_lasso
         2. replace every edge label by a concrete letter -> label_holds, letter_for, to_word
         3. glue it together                              -> find_word
-
-WHAT TO SAY IN THE PRESENTATION
-    "Tarjan only tells us THAT a formula is satisfiable. To get an example, we build the
-    prefix with a breadth-first search, then extend a loop so that it touches every
-    accepting set, and then close it. Finally we pick, for each edge, a letter that makes
-    its label true."
 """
 import re                                   # regular expressions (used to translate labels)
 from collections import deque               # a queue with fast pop from the left (for BFS)

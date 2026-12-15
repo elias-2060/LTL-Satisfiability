@@ -16,13 +16,6 @@ THE HOA FORMAT (what Spot prints for the formula `F p`)
     [t] 1                        "always: stay in state 1"
     --END--
     For generalized automata the marks sit on the transitions instead: `[0] 0 {0}`.
-
-WHAT TO SAY IN THE PRESENTATION
-    "hoa.py reads the file line by line. Header lines give the propositions, the start
-    state and the number of accepting sets. In the body, every `State:` line starts a
-    new state and every `[label] target {marks}` line adds a transition to it. We copy
-    state marks onto the outgoing transitions, so afterwards all marks are on
-    transitions and the searches only need to handle one case."
 """
 import re   # regular expressions: patterns for cutting the pieces out of a line of text
 

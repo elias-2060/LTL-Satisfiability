@@ -11,12 +11,6 @@ state f we try every state q as the loop entry and minimise
         dist(initial, q) + dist(q, f) + dist(f, q)
 
 (for q = f the return trip must use at least one edge).
-
-WHAT TO SAY IN THE PRESENTATION
-    "This search gives the shortest example in terms of the automaton's run, which makes
-    the traces easier to read. It is the slowest of the three because it runs a BFS from
-    every accepting state. Note: the shortest RUN is not always the shortest WORD;
-    finding the shortest word is NP-hard, so we do not claim that."
 """
 from collections import deque
 

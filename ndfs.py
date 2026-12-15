@@ -14,12 +14,6 @@ THE THREE COLOURS
     cyan = on the current blue DFS stack    (we are still "inside" it)
     blue = visited by the blue search       (cyan states are also blue)
     red  = visited by a red search
-
-WHAT TO SAY IN THE PRESENTATION
-    "Nested DFS needs only a few sets of states and no SCC bookkeeping, and it stops as soon
-    as it finds one accepting cycle, so it is the fastest on satisfiable formulas. The price
-    is that the word it gives is not the shortest, and it only works for ordinary Büchi
-    automata (one accepting set), so we reject generalized automata."
 """
 import sys
 

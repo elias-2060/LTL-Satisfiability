@@ -6,11 +6,6 @@ PLACE IN THE PIPELINE
 This is the only place where our program calls Spot. Spot's tool `ltl2tgba` does the
 hard part (LTL -> automaton). We only start it as an external program and capture
 what it prints. Everything after this step is our own code.
-
-WHAT TO SAY IN THE PRESENTATION
-    "We use Spot for the translation, which the professor allowed. The searches,
-    the example words, the checker and the experiments are our own work.
-    The correctness of our answers therefore relies on Spot's translation being correct."
 """
 import subprocess   # lets Python start another program (here: ltl2tgba) and read its output
 import sys          # gives access to the command-line arguments (sys.argv)

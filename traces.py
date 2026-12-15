@@ -20,12 +20,6 @@ Method
 5. Every word is verified by the independent checker (no automaton).
 
 Words come out shortest first, so the first traces are the simplest ones.
-
-WHAT TO SAY IN THE PRESENTATION
-    "Finding ONE word is easy, but finding several DIFFERENT words is harder: the same
-    infinite word has many lasso representations (u v^w = u' v'^w). So every word is
-    brought into a canonical form, and we keep a set of the forms we have seen.
-    A negative trace is just a positive trace of the negated formula."
 """
 import sys
 from itertools import combinations, product    # product = all combinations, one item per list

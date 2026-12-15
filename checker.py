@@ -6,16 +6,6 @@ PLACE IN THE PIPELINE
 It does not use Spot or any automaton, so it can catch mistakes in the search.
 A word is a prefix u and a loop v: lists of letters, a letter being the set of
 propositions that are true at that position.
-
-WHAT TO SAY IN THE PRESENTATION
-    "This is our safety net. The word is lasso-shaped, so it has only finitely many
-    distinct positions: the positions of u followed by those of v, where the last position
-    jumps back to the start of v. For each subformula we compute its truth value at every
-    one of those positions, from the inside out. The only difficult operator is until,
-    which we compute as a least fixpoint: start with the positions where the right side
-    holds, and keep adding positions where the left side holds and the successor is
-    already in the set. Because the answer is computed in a completely different way
-    than by the automaton, agreement of the two is strong evidence of correctness."
 """
 
 

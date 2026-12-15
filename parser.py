@@ -7,13 +7,6 @@ PLACE IN THE PIPELINE
 Tree nodes are tuples. Only five kinds exist, so the checker stays short:
     ("true",)   ("ap", name)   ("not", f)   ("and", f, g)   ("X", f)   ("U", f, g)
 All other operators are rewritten into these while parsing.
-
-WHAT TO SAY IN THE PRESENTATION
-    "We wrote our own parser so that the checker does not depend on Spot. It is a recursive
-    descent parser: one function per precedence level, each calling the next-stronger one.
-    All derived operators (or, implies, F, G, R, W) are rewritten into five basic ones.
-    We found a precedence bug with random tests against Spot: -> and <-> are on the same
-    right-associative level in Spot, so  p -> q <-> r  means  p -> (q <-> r)."
 """
 import re
 

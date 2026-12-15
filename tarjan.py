@@ -16,13 +16,6 @@ THE IDEA (lecture notes, Section 1)
 
     Tarjan's algorithm finds all SCCs with ONE depth-first search.
     Works for ordinary AND generalized Büchi automata.
-
-WHAT TO SAY IN THE PRESENTATION
-    "Each state gets an index (the order in which the DFS reaches it) and a lowlink (the
-    smallest index it can get back to). If lowlink equals index, the state is the root
-    of an SCC and everything above it on the stack belongs to that SCC. After that we
-    check every SCC for a cycle and for all accepting sets. We do not stop at the first
-    accepting SCC: all SCCs are computed first (nested DFS, in contrast, stops early)."
 """
 import sys
 
