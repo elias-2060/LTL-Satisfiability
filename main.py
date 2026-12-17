@@ -1,16 +1,23 @@
 """main.py -- the command-line program that ties everything together.
 
 PIPELINE (this file is the conductor)
-    formula -> translate.py -> hoa.py -> [tarjan | ndfs] -> witness.py -> word -> checker.py
+    formula -> translate.py -> hoa.py -> [tarjan | ndfs | bfs] -> witness.py -> word -> checker.py
 
 Examples:
     python3 main.py 'F p'                       satisfiable? give an example word
-    python3 main.py 'G p & F !p' --algo ndfs     choose the search algorithm
+    python3 main.py 'G p & F !p' --algo bfs     choose the search algorithm
     python3 main.py 'G (p -> F q)' --negative   give a word that VIOLATES the formula
     python3 main.py 'F p' --traces 3            list 3 different satisfying words
+
+WHAT TO SAY IN THE PRESENTATION
+    "solve() is the whole algorithm in one function: translate, parse, search, build a word.
+    The negative example is the same procedure applied to the negated formula !f: a word
+    that satisfies !f violates f. If !f is unsatisfiable, then f is valid (always true).
+    After every answer we verify the word with the independent checker."
 """
 import argparse   # reading command-line options
 
+from bfs import shortest_lasso
 from checker import holds
 from hoa import parse_hoa
 from ndfs import find_accepting_state, lasso_from_state
@@ -34,7 +41,11 @@ def solve(formula, kind="ba", algo="tarjan"):
         if state is None:
             return False, None
         prefix, loop = lasso_from_state(aut, state)
-
+    else:
+        result, _ = shortest_lasso(aut)              # search 3 (bfs)
+        if result is None:
+            return False, None
+        prefix, loop = result
     return True, to_word(aut, prefix, loop)          # edges -> letters
 
 
@@ -43,7 +54,7 @@ def main():
     ap = argparse.ArgumentParser(description="LTL satisfiability checker")
     ap.add_argument("formula")                                   # positional: the formula
     ap.add_argument("--kind", choices=["ba", "gba"], default="ba", help="automaton type")
-    ap.add_argument("--algo", choices=["tarjan", "ndfs"], default="tarjan",
+    ap.add_argument("--algo", choices=["tarjan", "ndfs", "bfs"], default="tarjan",
                     help="search algorithm")
     ap.add_argument("--negative", action="store_true",           # a flag without a value
                     help="look for a word that violates the formula (checks !formula)")
@@ -52,9 +63,9 @@ def main():
     ap.add_argument("--max-len", type=int, default=6,
                     help="with --traces: maximum run lasso length (default 6)")
     args = ap.parse_args()
-    # ndfs only understand ONE accepting set, so it cannot be combined with gba.
-    if args.algo in ("ndfs") and args.kind == "gba":
-        ap.error("ndfs only work with --kind ba")
+    # ndfs and bfs only understand ONE accepting set, so they cannot be combined with gba.
+    if args.algo in ("ndfs", "bfs") and args.kind == "gba":
+        ap.error("ndfs and bfs only work with --kind ba")
 
     # ---- mode 1: list several traces ----
     if args.traces:
