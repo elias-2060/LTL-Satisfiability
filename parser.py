@@ -4,7 +4,7 @@ PLACE IN THE PIPELINE
     Used by the independent checker (checker.py) and by compare.py / main.py. It is NOT used
     for the satisfiability search itself: that gets the formula as text and Spot parses it.
 
-Tree nodes are tuples. Only five kinds exist, so the checker stays short:
+Tree nodes are tuples. Only six kinds exist, so the checker stays short:
     ("true",)   ("ap", name)   ("not", f)   ("and", f, g)   ("X", f)   ("U", f, g)
 All other operators are rewritten into these while parsing.
 """
